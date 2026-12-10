@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import me.coblaz.achievements.AchievementRegistry;
 import me.coblaz.achievements.MobKillAchievements;
 import me.coblaz.achievements.Registries;
@@ -75,10 +75,10 @@ public class KillListener extends DeathSystems.OnDeathSystem {
 
     @Nonnull
     private String getEntityName(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        var npcType = NPCEntity.getComponentType();
+        var npcType = NPCComponent.getComponentType();
         if (npcType == null) return "a creature";
 
-        NPCEntity npc = store.getComponent(ref, npcType);
+        NPCComponent npc = store.getComponent(ref, npcType);
         if (npc != null) {
             String role = npc.getRoleName();
             if (role != null && !role.isEmpty()) {

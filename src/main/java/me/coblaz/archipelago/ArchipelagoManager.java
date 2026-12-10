@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.hypixel.hytale.server.flock.FlockPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.Builder;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderInfo;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.spawning.ISpawnableWithModel;
@@ -750,15 +750,15 @@ public final class ArchipelagoManager {
                 System.err.printf("[ArchipelagoMod] Can't spawn any %s near %s - No space!%n", mobName, playerRef.getUuid());
 
             // Get the mob's model and transform data from the spawning context
-            TriConsumer<NPCEntity, Ref<EntityStore>, Store<EntityStore>> skinApplyingFunction = null;
+            TriConsumer<NPCComponent, Ref<EntityStore>, Store<EntityStore>> skinApplyingFunction = null;
             Model model = spawningContext.getModel();
             spawnPosition = spawningContext.newPosition();
             Rotation3f rotation = spawningContext.newRotation();
 
             // Spawn the NPC and get its reference
-            Pair<Ref<EntityStore>, NPCEntity> npcPair = npcPlugin.spawnEntity(store, roleIndex, spawnPosition, rotation, model, skinApplyingFunction);
+            Pair<Ref<EntityStore>, NPCComponent> npcPair = npcPlugin.spawnEntity(store, roleIndex, spawnPosition, rotation, model, skinApplyingFunction);
             Ref<EntityStore> npcRef = (Ref<EntityStore>)npcPair.first();
-            NPCEntity npc = (NPCEntity)npcPair.second();
+            NPCComponent npc = (NPCComponent)npcPair.second();
 
             // If spawning more than one, try to spawn the rest as a flock
             if (count > 1) {

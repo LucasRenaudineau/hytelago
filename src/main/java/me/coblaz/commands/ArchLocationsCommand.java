@@ -96,7 +96,7 @@ public class ArchLocationsCommand extends AbstractPlayerCommand {
         RegionsAchievements.syncDiscoveredRegions(
                 reg, playerRef, player.getPlayerConfigData().getDiscoveredZones());
 
-        WorldMapTracker.ZoneDiscoveryInfo zone = player.getWorldMapTracker().getCurrentZone();
+        WorldMapTracker.ZoneDiscoveryInfo zone = playerRef.getWorldMapTracker().getCurrentZone();
         if (zone == null) return;
         RegionsAchievements.incrementCurrentRegion(reg, playerRef, zone.regionName());
     }
