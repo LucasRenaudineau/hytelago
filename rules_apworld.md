@@ -43,7 +43,7 @@ Loot marked "// items table" is not given directly : receiving it unlocks its ro
 3009 : Ingredient_Hide_Heavy10 (4)
 3010 : Ingredient_Chitin_Sturdy10 (4)
 3011 : Ingredient_Poop // Filler item
-3012 : Flamethrower_Goblin
+3012 : Weapon_Flamethrower_Scrap
 3013 : Teleporter3 (10)
 3014 : Armor_Adamantite_Legs // items table
 3015 : Armor_Adamantite_Chest // items table

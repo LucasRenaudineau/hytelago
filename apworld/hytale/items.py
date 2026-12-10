@@ -44,7 +44,7 @@ ITEM_NAME_TO_ID: dict[str, int] = {
     "Ingredient_Hide_Heavy10":   3009,
     "Ingredient_Chitin_Sturdy10":3010,
     "Ingredient_Poop":           3011,
-    "Flamethrower_Goblin":       3012,
+    "Weapon_Flamethrower_Scrap": 3012,
     "Teleporter3":               3013,
     "Armor_Adamantite_Legs":     3014,
     "Armor_Adamantite_Chest":    3015,
@@ -111,7 +111,7 @@ DEFAULT_ITEM_CLASSIFICATIONS: dict[str, ItemClassification] = {
     # Filler
     "Ingredient_Poop":           ItemClassification.filler,
     # Useful loot not directly gating any location
-    "Flamethrower_Goblin":       ItemClassification.useful,
+    "Weapon_Flamethrower_Scrap": ItemClassification.useful,
     # Teleporters are required by hard-zone rules
     "Teleporter3":               ItemClassification.progression,
     # Adamantite armor – required by the Gobliterator kill rules
@@ -185,7 +185,7 @@ ITEM_POOL_QUANTITIES: dict[str, int] = {
     "Ingredient_Hide_Medium10":   4,
     "Ingredient_Hide_Heavy10":    4,
     "Ingredient_Chitin_Sturdy10": 4,
-    "Flamethrower_Goblin":        1,
+    "Weapon_Flamethrower_Scrap":  1,
     "Teleporter3":                10,
     "Armor_Adamantite_Legs":      1,
     "Armor_Adamantite_Chest":     1,

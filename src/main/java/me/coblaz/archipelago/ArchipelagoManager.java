@@ -430,7 +430,7 @@ public final class ArchipelagoManager {
         LOOT_TABLE.put(3009L, new ItemGrant("Ingredient_Hide_Heavy",           10));
         LOOT_TABLE.put(3010L, new ItemGrant("Ingredient_Chitin_Sturdy",        10));
         LOOT_TABLE.put(3011L, new ItemGrant("Ingredient_Poop",                  1));
-        LOOT_TABLE.put(3012L, new ItemGrant("Flamethrower_Goblin",              1));
+        LOOT_TABLE.put(3012L, new ItemGrant("Weapon_Flamethrower_Scrap",        1));
         LOOT_TABLE.put(3013L, new ItemGrant("Teleporter",                       3));
         LOOT_TABLE.put(3014L, new ItemGrant("Armor_Adamantite_Legs",            1));
         LOOT_TABLE.put(3015L, new ItemGrant("Armor_Adamantite_Chest",           1));
