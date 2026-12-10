@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "me.coblaz"
-version = "0.7.2-1.6.1"
+version = "0.8.0-1.6.2"
 
 repositories {
     mavenCentral()
@@ -25,7 +25,7 @@ tasks.jar {
     })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName.set("hytelago")
-    archiveVersion.set("0.7.2-1.6.1")
+    archiveVersion.set("0.8.0-1.6.2")
     archiveClassifier.set("")
 }
 
