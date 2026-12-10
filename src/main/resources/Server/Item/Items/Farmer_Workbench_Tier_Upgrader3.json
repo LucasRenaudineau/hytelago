@@ -92,8 +92,6 @@
     "TextureComputedColor": "#85402A"
   },
   "PlayerAnimationsId": "Block",
-  "Model": "Blocks/Miscellaneous/Kweebec_Plush.blockymodel",
-  "Texture": "Blocks/Miscellaneous/Kweebec_Plush_Texture.png",
   "IconProperties": {
     "Scale": 0.685,
     "Translation": [

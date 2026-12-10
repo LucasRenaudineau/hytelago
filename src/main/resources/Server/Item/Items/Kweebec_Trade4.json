@@ -71,8 +71,6 @@
     "TextureComputedColor": "#3E354F"
   },
   "PlayerAnimationsId": "Block",
-  "Model": "Blocks/Miscellaneous/Penguin_Plush.blockymodel",
-  "Texture": "Blocks/Miscellaneous/Penguin_Plush_Texture.png",
   "IconProperties": {
     "Scale": 0.685,
     "Translation": [
