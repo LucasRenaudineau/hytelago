@@ -1,6 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "server.items.Deco_Kweebec_Plush.name"
+    "Name": "server.items.Farmer_Workbench_Tier_Upgrader1.name",
+    "Description": "server.items.Farmer_Workbench_Tier_Upgrader1.description"
   },
   "Icon": "Icons/ItemsGenerated/Deco_Kweebec_Plush.png",
   "Categories": [
