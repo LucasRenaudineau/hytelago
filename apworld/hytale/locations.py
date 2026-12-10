@@ -103,6 +103,8 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     "collect_armor_iron_legs":        4032,
     "collect_weapon_mace_iron":       4033,
     "collect_weapon_sword_iron":  4034,
+    # Kweebec trades: plushies sold by every Kweebec merchant
+    **{f"collect_kweebec_trade{i}": 4040 + i for i in range(1, 10)},
     **{f"memories_{i}": 5000 + i for i in range(1, 151)},
     # Regions explored
     "region_drifting_plains":    6000,

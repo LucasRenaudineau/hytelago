@@ -122,6 +122,9 @@ public final class ArchipelagoLocationMap {
         ACH_TO_LOCATION_ID.put("collect_armor_iron_legs",        4032L);
         ACH_TO_LOCATION_ID.put("collect_weapon_mace_iron",       4033L);
         ACH_TO_LOCATION_ID.put("collect_weapon_sword_iron",  4034L);
+        for (int i = 1; i <= 9; i++) {
+            ACH_TO_LOCATION_ID.put("collect_kweebec_trade" + i, 4040L + i);
+        }
 
         // Memories achievements
         for (int i = 1; i <= 150; i++) {

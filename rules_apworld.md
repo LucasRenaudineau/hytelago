@@ -1,3 +1,8 @@
+This file lists every "item" you can receive from others.\
+It also lists every "location/achievement/check" (whatever you call it) you can have in your archipelago.\
+
+**Note that the "soft logic" in the end of this file is just information sent to the server during seed generation to make sure your seed is not too difficult for you, you can always skip the requirements and should not care about it at all as a player.**
+
 # Items
 
 ## Monster spawn traps
@@ -184,6 +189,18 @@ If goal is kill_gobliterator, collecting kill_goblin_gobliterator_phase3 sends t
 4033 : collect_weapon_mace_iron\
 4034 : collect_weapon_sword_iron
 
+### Kweebec trades
+
+4041 : collect_kweebec_trade1\
+4042 : collect_kweebec_trade2\
+4043 : collect_kweebec_trade3\
+4044 : collect_kweebec_trade4\
+4045 : collect_kweebec_trade5\
+4046 : collect_kweebec_trade6\
+4047 : collect_kweebec_trade7\
+4048 : collect_kweebec_trade8\
+4049 : collect_kweebec_trade9
+
 ## Memories collected
 
 5001 : memories_1\
@@ -258,7 +275,9 @@ smelt_gold requires : Ore_Gold10, Progressive_Furnace\
 smelt_thorium requires : Ore_Thorium10, Progressive_Furnace\
 smelt_cobalt requires : Ore_Cobalt10, Progressive_Furnace\
 collect_armor_copper_head collect_armor_copper_hands collect_armor_copper_chest collect_armor_copper_legs collect_weapon_mace_copper collect_weapon_sword_copper require : Progressive_Workbench, Progressive_Armorer, Progressive_Blacksmith, Progressive_Furnace, Ore_Copper10, Salvager\
-collect_armor_iron_head collect_armor_iron_hands collect_armor_iron_chest collect_armor_iron_legs collect_weapon_mace_iron collect_weapon_sword_iron require : Progressive_Workbench, Progressive_Armorer, Progressive_Blacksmith, Progressive_Furnace, Ore_Iron10, Salvager
+collect_armor_iron_head collect_armor_iron_hands collect_armor_iron_chest collect_armor_iron_legs collect_weapon_mace_iron collect_weapon_sword_iron require : Progressive_Workbench, Progressive_Armorer, Progressive_Blacksmith, Progressive_Furnace, Ore_Iron10, Salvager\
+collect_kweebec_trade{1,6} requires : 1 Progressive_Workbench, 1 Progressive_Farmer\
+collect_kweebec_trade{7,9} requires : 2 Progressive_Workbench, 1 Teleporter3, 2 Progressive_Farmer
 
 memories_1 to memories_10 require : nothing\
 memories_11 to memories_30 require : Progressive_Workbench and Progressive_Furnace\

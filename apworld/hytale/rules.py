@@ -456,6 +456,25 @@ def set_all_rules(world: HytaleWorld) -> None:
     ):
         apply_rule(loc, _iron_gear)
 
+    # Kweebec trades: plushies bought with life essence from Kweebec merchants
+
+    _kweebec_trades_cheap = _make_rule(
+        player,
+        "Progressive_Workbench",
+        "Progressive_Farmer",
+    )
+    for i in range(1, 7):
+        apply_rule(f"collect_kweebec_trade{i}", _kweebec_trades_cheap)
+
+    _kweebec_trades_expensive = _make_rule(
+        player,
+        ("Progressive_Workbench", 2),
+        "Teleporter3",
+        ("Progressive_Farmer", 2),
+    )
+    for i in range(7, 10):
+        apply_rule(f"collect_kweebec_trade{i}", _kweebec_trades_expensive)
+
     # Tier 1 — memories_1–10: no requirements (freely accessible by default)
 
     # Tier 2 — memories_11–30

@@ -39,3 +39,23 @@ items.Backpack_Tier_Upgrader2.name = Backpack Upgrader II
 items.Backpack_Tier_Upgrader2.description = Archipelago item. Required to craft Backpack Upgrade 2.
 items.Backpack_Tier_Upgrader3.name = Backpack Upgrader III
 items.Backpack_Tier_Upgrader3.description = Archipelago item. Required to craft Backpack Upgrade 3.
+
+# Hytelago: Kweebec merchant trade plushies
+items.Kweebec_Trade1.name = Kweebec Trade 1
+items.Kweebec_Trade1.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade1.
+items.Kweebec_Trade2.name = Kweebec Trade 2
+items.Kweebec_Trade2.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade2.
+items.Kweebec_Trade3.name = Kweebec Trade 3
+items.Kweebec_Trade3.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade3.
+items.Kweebec_Trade4.name = Kweebec Trade 4
+items.Kweebec_Trade4.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade4.
+items.Kweebec_Trade5.name = Kweebec Trade 5
+items.Kweebec_Trade5.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade5.
+items.Kweebec_Trade6.name = Kweebec Trade 6
+items.Kweebec_Trade6.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade6.
+items.Kweebec_Trade7.name = Kweebec Trade 7
+items.Kweebec_Trade7.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade7.
+items.Kweebec_Trade8.name = Kweebec Trade 8
+items.Kweebec_Trade8.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade8.
+items.Kweebec_Trade9.name = Kweebec Trade 9
+items.Kweebec_Trade9.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade9.

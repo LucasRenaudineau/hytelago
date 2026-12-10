@@ -54,7 +54,17 @@ public final class LocationsPropertyAchievements {
             new Entry("Armor_Iron_Chest", "collect_armor_iron_chest", "Iron Chest", 1, false, List.of(), Category.COMBAT_EQUIPMENT),
             new Entry("Armor_Iron_Legs", "collect_armor_iron_legs", "Iron Legs", 1, false, List.of(), Category.COMBAT_EQUIPMENT),
             new Entry("Weapon_Mace_Iron", "collect_weapon_mace_iron", "Iron Mace", 1, false, List.of(), Category.COMBAT_EQUIPMENT),
-            new Entry("Weapon_Sword_Iron", "collect_weapon_sword_iron", "Iron Sword", 1, false, List.of(), Category.COMBAT_EQUIPMENT)
+            new Entry("Weapon_Sword_Iron", "collect_weapon_sword_iron", "Iron Sword", 1, false, List.of(), Category.COMBAT_EQUIPMENT),
+            // Plushies sold by every Kweebec merchant (Server/BarterShops/Kweebec_Merchant.json)
+            new Entry("Kweebec_Trade1", "collect_kweebec_trade1", "Kweebec Trade 1", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade2", "collect_kweebec_trade2", "Kweebec Trade 2", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade3", "collect_kweebec_trade3", "Kweebec Trade 3", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade4", "collect_kweebec_trade4", "Kweebec Trade 4", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade5", "collect_kweebec_trade5", "Kweebec Trade 5", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade6", "collect_kweebec_trade6", "Kweebec Trade 6", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade7", "collect_kweebec_trade7", "Kweebec Trade 7", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade8", "collect_kweebec_trade8", "Kweebec Trade 8", 1, false, List.of(), Category.KWEEBEC_TRADES),
+            new Entry("Kweebec_Trade9", "collect_kweebec_trade9", "Kweebec Trade 9", 1, false, List.of(), Category.KWEEBEC_TRADES)
     );
 
     // Lookup: itemId (lowercase) -> list of achievementIds
