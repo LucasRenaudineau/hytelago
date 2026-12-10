@@ -40,7 +40,6 @@ Hytelago is a Hytale mod developped for playing Archipelago, a multiworld random
 /arch-set_count <count> <achievementId> : sets the count of an achievement to count<br>
 /arch-set_state <achievementId> <NOT_DONE|DONE|COLLECTED> : changes the state of an achievement<br>
 /arch-collect_first <n:int> : sets the first n locations of the table (goal excluded) to DONE, for testing<br>
-/arch-spawn <mobId> : spawns a mob on the player<br>
 /arch-death_link <on|off> : activate or deactivate death link<br>
 
 # Set-up to play the mod
