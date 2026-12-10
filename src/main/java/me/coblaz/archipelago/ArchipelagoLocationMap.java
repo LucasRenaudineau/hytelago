@@ -39,7 +39,6 @@ public final class ArchipelagoLocationMap {
         ACH_TO_LOCATION_ID.put("kill_golem_crystal_frost",      1006L);
         ACH_TO_LOCATION_ID.put("kill_skeleton_frost_archer",    1007L);
         ACH_TO_LOCATION_ID.put("kill_zombie_frost",             1008L);
-        ACH_TO_LOCATION_ID.put("kill_goblin_hermit",            1009L);
         ACH_TO_LOCATION_ID.put("kill_outlander_berserker",      1010L);
         ACH_TO_LOCATION_ID.put("kill_outlander_brute",          1011L);
         ACH_TO_LOCATION_ID.put("kill_outlander_marauder",       1012L);

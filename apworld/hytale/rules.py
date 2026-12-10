@@ -253,7 +253,7 @@ def set_all_rules(world: HytaleWorld) -> None:
         "Progressive_Furnace",
     )
 
-    # kill_zombie, kill_goblin_hermit
+    # kill_zombie
     # have no stated requirements – always accessible.
 
     # Death achievement

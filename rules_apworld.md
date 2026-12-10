@@ -89,7 +89,6 @@ If goal is kill_gobliterator, collecting kill_goblin_gobliterator_phase3 sends t
 1006 : kill_golem_crystal_frost
 1007 : kill_skeleton_frost_archer
 1008 : kill_zombie_frost
-1009 : kill_goblin_hermit
 1010 : kill_outlander_berserker
 1011 : kill_outlander_brute
 1012 : kill_outlander_marauder

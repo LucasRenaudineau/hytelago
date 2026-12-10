@@ -23,7 +23,6 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     "kill_golem_crystal_frost":      1006,
     "kill_skeleton_frost_archer":    1007,
     "kill_zombie_frost":             1008,
-    "kill_goblin_hermit":            1009,
     "kill_outlander_berserker":      1010,
     "kill_outlander_brute":          1011,
     "kill_outlander_marauder":       1012,
