@@ -54,13 +54,13 @@ In the .yaml, change the player name, and send it to the archipelago server host
 
 Once in game, do /op self and then you can list the commands with /arch-help<br>
 Once the server is hosted, you can connect using the arch-connect command.<br>
-!!! Always connect to the server when you join the world, as it won't send new locations you would have discovered while disconnected. !!!<br>
-See your advancement with /arch-locations and collect lost Workbench upgrader items, adamantite gear and small health potions (as many times as needed) with /arch-items<br>
+Always connect to the server when you join the world, as it won't send new locations you would have discovered while disconnected.<br>
+See your advancement with /arch-locations and collect Workbench upgrader items, adamantite gear and small health potions with /arch-items<br>
 The goal is set in the .yaml (Goal tab of /arch-locations):<br>
-- goal: reach_x_percent : the goal location complete_x_percent counts your collected locations. Once percent_goal % of the other locations (set in the .yaml) are collected, reopen /arch-locations and collect it to complete your goal and release.<br>
-- goal: kill_gobliterator : kill the third phase of the Gobliterator, then collect kill_goblin_gobliterator_phase3 to complete your goal and release.
+- goal: reach_x_percent : To release, complete reach_x_percent % of all your locations (you can see them in /arch-locations)<br>
+- goal: kill_gobliterator : kill the third phase of the Gobliterator
 
-You can safely quit the game, reconnect and the items other players sent you during this time will be sent. You only need to reconnect to archipelago every time you reload your world.
+You can safely quit the game, reconnect with /arch-connect and the items other players sent you during this time will be received. You need to reconnect to archipelago every time you reload your world.
 
 # Compiling the mod and contributing/contact
 
@@ -70,6 +70,4 @@ The Archipelago discord server has a hytale post in future-game-design.
 
 # Items, locations, and rules logic
 
-All items, locations and their IDs are listed in the file rules_apworld.md
-In this file, you'll also find the rules soft logic, listed in human-readable english.
-The goal is either the complete_x_percent location (goal: reach_x_percent): collect percent_goal % of the other locations (rounded down), then collect it ; or the kill_goblin_gobliterator_phase3 location (goal: kill_gobliterator).
+All items, locations and their IDs are listed in the file rules_apworld.md<br>
