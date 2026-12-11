@@ -13,6 +13,7 @@ import me.coblaz.items.ItemReward;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class AchievementRegistry {
 
@@ -23,10 +24,15 @@ public final class AchievementRegistry {
     }
 
     // Internal State
-    private final List<AchievementDefinition>                     definitions   = new ArrayList<>();
-    private final Map<String, Map<String, PlayerAchievementData>> playerData    = new HashMap<>();
-    private final List<AchievementListener>                       listeners     = new ArrayList<>();
-    private final Set<String>                                     loadedPlayers = new HashSet<>();
+    private final List<AchievementDefinition>                     definitions = new ArrayList<>();
+    private final Map<String, Map<String, PlayerAchievementData>> playerData  = new ConcurrentHashMap<>();
+    private final List<AchievementListener>                       listeners   = new ArrayList<>();
+
+    private final Map<String, String> loadedSeeds = new ConcurrentHashMap<>();
+    private static final String       NO_SEED     = "";
+
+    private final Set<String> batching = ConcurrentHashMap.newKeySet();
+    private final Set<String> dirty    = ConcurrentHashMap.newKeySet();
 
     // Registration (called at plugin startup)
 
@@ -94,7 +100,7 @@ public final class AchievementRegistry {
     /**
      * Increases the progress counter for a player's achievement.
      * Does NOT automatically flip it to DONE; call refreshStatuses() for that
-     * (the UI does this automatically on open).
+     * (LocationSync does it every few seconds and when /arch-locations opens).
      */
     public void incrementCount(@Nonnull PlayerRef playerRef,
                                @Nonnull String achievementId,
@@ -105,27 +111,47 @@ public final class AchievementRegistry {
 
     /**
      * Directly overrides the status of a player's achievement.
+     * Saves only if the status actually changed.
      */
     public void setStatus(@Nonnull PlayerRef playerRef,
                           @Nonnull String achievementId,
                           @Nonnull AchievementStatus status) {
-        getOrCreate(playerRef, achievementId).setStatus(status);
+        PlayerAchievementData data = getOrCreate(playerRef, achievementId);
+        if (data.getStatus() == status) return;
+        data.setStatus(status);
         savePlayer(playerRef);
     }
 
     /**
      * Scans all NOT_DONE achievements and flips them to DONE
-     * if count >= neededCount. Called automatically when the UI opens.
+     * if count >= neededCount. Saves only if at least one status changed.
+     * Called by LocationSync (periodically and when /arch-locations opens).
      */
     public void refreshStatuses(@Nonnull PlayerRef playerRef) {
+        boolean changed = false;
         for (AchievementDefinition def : definitions) {
             PlayerAchievementData data = getOrCreate(playerRef, def.getId());
             if (data.getStatus() == AchievementStatus.NOT_DONE
                     && data.getCount() >= getNeededCount(playerRef, def)) {
                 data.setStatus(AchievementStatus.DONE);
+                changed = true;
             }
         }
-        savePlayer(playerRef);
+        if (changed) savePlayer(playerRef);
+    }
+
+    public void runBatched(@Nonnull PlayerRef playerRef, @Nonnull Runnable work) {
+        String key = playerKey(playerRef);
+        if (!batching.add(key)) {   // already inside a batch for this player
+            work.run();
+            return;
+        }
+        try {
+            work.run();
+        } finally {
+            batching.remove(key);
+            if (dirty.remove(key)) savePlayer(playerRef);
+        }
     }
 
     /**
@@ -143,12 +169,6 @@ public final class AchievementRegistry {
         return collectDoneAchievements(playerRef, ref, store, alsoCollectAlreadyCollected, null);
     }
 
-    /**
-     * As above, but only considers achievements whose id is in {@code visibleIds}.
-     * Passing {@code null} considers every registered achievement. This keeps the
-     * Collect button in sync with a filtered table (e.g. only the locations that
-     * exist in the connected seed).
-     */
     @Nonnull
     public List<AchievementDefinition> collectDoneAchievements(
             @Nonnull PlayerRef          playerRef,
@@ -263,28 +283,44 @@ public final class AchievementRegistry {
         String key = playerKey(playerRef);
         loadIfNeeded(key);
         return playerData
-                .computeIfAbsent(key, k -> new HashMap<>())
+                .computeIfAbsent(key, k -> new ConcurrentHashMap<>())
                 .computeIfAbsent(achievementId, k -> new PlayerAchievementData());
     }
 
+    /**
+     * Makes sure the in-memory data of this player belongs to the seed they are
+     * connected to right now. On the first access, and whenever the seed changed
+     * since the last load (a connect to another seed), the in-memory data is
+     * dropped and reloaded from that seed's file.
+     */
     private void loadIfNeeded(@Nonnull String key) {
-        if (loadedPlayers.contains(key)) return;
-        loadedPlayers.add(key);
         // Save files are scoped to the connected seed. With no seed (player not
         // connected) there is nothing to load — the table starts empty.
-        String seedId = ArchipelagoManager.INSTANCE.getSeedId(key);
+        String seedId  = ArchipelagoManager.INSTANCE.getSeedId(key);
+        String current = (seedId == null) ? NO_SEED : seedId;
+        if (current.equals(loadedSeeds.get(key))) return;
+
+        loadedSeeds.put(key, current);
+        playerData.remove(key);
         if (seedId == null) return;
         Map<String, PlayerAchievementData> saved = AchievementSaveManager.load(seedId, name, key);
         if (!saved.isEmpty()) {
-            playerData.put(key, saved);
+            playerData.put(key, new ConcurrentHashMap<>(saved));
         }
     }
 
     private void savePlayer(@Nonnull PlayerRef playerRef) {
         String key = playerKey(playerRef);
+        // Inside runBatched(): just remember a save is due, it happens at the end.
+        if (batching.contains(key)) {
+            dirty.add(key);
+            return;
+        }
         // Only persist while connected to a seed; offline progress is not saved.
         String seedId = ArchipelagoManager.INSTANCE.getSeedId(key);
         if (seedId == null) return;
+        // Never write data loaded for one seed into another seed's file.
+        if (!seedId.equals(loadedSeeds.get(key))) return;
 
         Map<String, PlayerAchievementData> data = playerData.get(key);
         if (data == null) return;
@@ -311,7 +347,7 @@ public final class AchievementRegistry {
     public void invalidatePlayer(@Nonnull PlayerRef playerRef) {
         String key = playerKey(playerRef);
         playerData.remove(key);
-        loadedPlayers.remove(key);
+        loadedSeeds.remove(key);
     }
 
     /**
@@ -321,12 +357,13 @@ public final class AchievementRegistry {
     private String playerKey(@Nonnull PlayerRef playerRef) {
         return playerRef.getUuid().toString();
     }
-    /** Directly sets the count for a player's achievement and saves. */
     public void setCount(@Nonnull PlayerRef playerRef,
                          @Nonnull String achievementId,
                          int count) {
-        getOrCreate(playerRef, achievementId).setCount(count);
-        savePlayer(playerRef);
+        PlayerAchievementData data = getOrCreate(playerRef, achievementId);
+        int before = data.getCount();
+        data.setCount(count);
+        if (data.getCount() != before) savePlayer(playerRef);
     }
 
     private void giveRewardItems(

@@ -64,7 +64,7 @@ public class ArchCollectFirstCommand extends AbstractPlayerCommand {
             seen++;
         }
 
-        reply(playerRef, "First " + seen + " locations set to DONE", "Open /arch-locations to collect them");
+        reply(playerRef, "First " + seen + " locations set to DONE", "They will be collected within a few seconds");
     }
 
     private void reply(@Nonnull PlayerRef playerRef,

@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
  * Region-exploration achievements (6000–6011 on the Archipelago side).
  *
  * Each entry represents "player has visited the region at least once"
- * (neededCount == 1). Every time the player opens /arch-locations, the
- * achievement matching the region they are currently standing in gets
- * its count incremented by 1.
+ * (neededCount == 1). Every LocationSync run (every few seconds, and when
+ * /arch-locations opens) marks every region the player has discovered, plus
+ * the one they are currently standing in, as reached.
  *
  * WorldMapTracker.ZoneDiscoveryInfo.regionName() returns the raw
  * translation-key suffix (e.g. "Zone1_Tier1" for "Drifting Plains",
@@ -70,7 +70,7 @@ public final class RegionsAchievements {
     }
 
     // ---------------------------------------------------------------
-    // Counter update  (call when /arch-locations is opened)
+    // Counter update  (called by LocationSync)
     // ---------------------------------------------------------------
 
     /**

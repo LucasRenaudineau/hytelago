@@ -11,9 +11,9 @@ import java.util.List;
  *
  * Hytale fires no event when a goblin lab device is repaired. Instead, each
  * repair raises a game flag (AugmentUpgrades.tryUpgrade -> GameFlagsResource),
- * persisted in universe/resources/GameFlags.json. Every time the player opens
- * /arch-locations, the flags are read and every achievement whose flag is set
- * is marked DONE.
+ * persisted in universe/resources/GameFlags.json. Every LocationSync run
+ * (every few seconds, and when /arch-locations opens) reads the flags and marks
+ * every achievement whose flag is set DONE.
  *
  * Game flags are universe-wide, not per player: in multiplayer, one player's
  * repair counts for everyone. They are only raised inside a played instance
@@ -53,7 +53,7 @@ public final class RepairAchievements {
     }
 
     // ---------------------------------------------------------------
-    // Flag sync  (call when /arch-locations is opened)
+    // Flag sync  (called by LocationSync)
     // ---------------------------------------------------------------
 
     /**

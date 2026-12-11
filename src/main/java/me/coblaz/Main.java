@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import me.coblaz.achievements.*;
 import me.coblaz.archipelago.ArchipelagoManager;
 import me.coblaz.commands.*;
-import me.coblaz.listeners.ArchipelagoTicker;
+import me.coblaz.listeners.PeriodicPlayerTicker;
 import me.coblaz.listeners.DeathListener;
 import me.coblaz.listeners.KillListener;
 
@@ -20,6 +20,9 @@ import me.coblaz.listeners.InventoryListener;
 import me.coblaz.items.ItemsAchievements;
 
 public class Main extends JavaPlugin {
+
+    /** How often PeriodicPlayerTicker runs its tasks for each player. */
+    private static final float SYNC_INTERVAL_SECONDS = 3.0f;
 
     public Main(@Nonnull JavaPluginInit init) {
         super(init);
@@ -102,6 +105,13 @@ public class Main extends JavaPlugin {
         EntityStore.REGISTRY.registerSystem(new KillListener());
         EntityStore.REGISTRY.registerSystem(new InventoryListener());
         EntityStore.REGISTRY.registerSystem(new DeathListener());
-        EntityStore.REGISTRY.registerSystem(new ArchipelagoTicker());
+        // Every SYNC_INTERVAL_SECONDS, for each player, in this order:
+        //  1. run what the Archipelago WebSocket queued (received items, DeathLink, chat...)
+        //  2. update the locations table and send every new location check
+        EntityStore.REGISTRY.registerSystem(new PeriodicPlayerTicker(
+                SYNC_INTERVAL_SECONDS,
+                ArchipelagoManager.INSTANCE::processPendingActions,
+                LocationSync::run
+        ));
     }
 }

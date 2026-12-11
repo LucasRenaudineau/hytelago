@@ -191,8 +191,6 @@ public final class ArchipelagoManager {
             ConnectionResult result = event.getResult();
             System.out.printf("[ArchipelagoMod][EVENT] ConnectionResultEvent  result=%s%n", result);
             if (result == ConnectionResult.Success) {
-                client.slotConnected = true;
-
                 // Build the location/item tables from this seed's slot data, and
                 // apply the Death Link setting the player generated with.
                 HytaleSlotData slot = null;
@@ -221,6 +219,8 @@ public final class ArchipelagoManager {
                     Registries.LOCATIONS.invalidatePlayer(pr);
                     Registries.ITEMS.invalidatePlayer(pr);
                 });
+
+                client.slotConnected = true;
 
                 if (slot != null) {
                     client.setDeathLinkEnabled(slot.hasDeathLink());
@@ -565,10 +565,15 @@ public final class ArchipelagoManager {
         }
     }
 
-    // tick()
-    public void tick(
+    /**
+     * Runs, on the game thread, every action the WebSocket thread queued for
+     * this player since the last call (received items, DeathLink kills, chat
+     * lines, connection titles...). Called periodically by PeriodicPlayerTicker.
+     */
+    public void processPendingActions(
             @Nonnull PlayerRef          playerRef,
-            @Nonnull Store<EntityStore> freshStore
+            @Nonnull Ref<EntityStore>   ref,
+            @Nonnull Store<EntityStore> store
     ) {
         String uuid = playerRef.getUuid().toString();
         ConcurrentLinkedQueue<PendingAction> queue = pendingByPlayer.get(uuid);
@@ -577,12 +582,10 @@ public final class ArchipelagoManager {
         PlayerAPState state = playerStates.get(uuid);
         if (state == null) return;
 
-        Ref<EntityStore> ref = playerRef.getReference();
-
         PendingAction action;
         while ((action = queue.poll()) != null) {
             try {
-                action.run(playerRef, ref, freshStore);
+                action.run(playerRef, ref, store);
             } catch (Exception ex) {
                 System.err.printf("[ArchipelagoMod] Error executing queued action for %s: %s%n",
                         uuid, ex.getMessage());
