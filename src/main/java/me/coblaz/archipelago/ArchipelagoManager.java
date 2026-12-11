@@ -40,6 +40,9 @@ import io.github.archipelagomw.events.PrintJSONEvent;
 import io.github.archipelagomw.events.ReceiveItemEvent;
 import io.github.archipelagomw.network.ConnectionResult;
 import io.github.archipelagomw.Print.APPrint;
+import me.coblaz.achievements.AchievementDefinition;
+import me.coblaz.achievements.AchievementStatus;
+import me.coblaz.achievements.GoalAchievement;
 import me.coblaz.achievements.Registries;
 import me.coblaz.items.ItemsAchievements;
 
@@ -218,6 +221,10 @@ public final class ArchipelagoManager {
                     Registries.LOCATIONS.invalidatePlayer(pr);
                     Registries.ITEMS.invalidatePlayer(pr);
                 });
+
+                // Then send again what the table has collected but the server
+                // is missing (a check lost with a broken connection).
+                feedbackQueue.add((pr, r, s) -> INSTANCE.resendCollectedLocations(pr));
 
                 client.slotConnected = true;
 
@@ -909,6 +916,55 @@ public final class ArchipelagoManager {
      * CLIENT_GOAL). Depending on the server's release setting, this releases
      * the player's remaining items to the other worlds.
      */
+    /**
+     * Sends again every location this player's table has COLLECTED but the AP
+     * server still lists as missing, and the goal if its location is COLLECTED.
+     * Run on the game thread once per successful connection.
+     *
+     * A check is sent only once, when its location is collected. If the
+     * connection broke at that moment, or the AP server crashed before saving
+     * it, the table says COLLECTED while the server never got it. The Java
+     * client re-sends on connection only the checks it sent itself through the
+     * same client object, which every /arch-connect and game restart replaces.
+     * The table is saved on disk, so it is what can fill the gap.
+     *
+     * Both are safe to repeat: the server ignores a check or a goal it already has.
+     */
+    public void resendCollectedLocations(@Nonnull PlayerRef playerRef) {
+        String        uuid  = playerRef.getUuid().toString();
+        PlayerAPState state = playerStates.get(uuid);
+        if (state == null || !isSlotConnected(state)) return;
+
+        // The server's missing list from the Connected packet, minus what this
+        // client has sent since.
+        Set<Long> missing = state.client().getLocationManager().getMissingLocations();
+
+        List<Long>   toSend        = new ArrayList<>();
+        List<String> toSendNames   = new ArrayList<>();
+        boolean      goalCollected = false;
+        for (AchievementDefinition def : Registries.LOCATIONS.getDefinitions()) {
+            String id = def.getId();
+            if (Registries.LOCATIONS.getData(playerRef, id).getStatus() != AchievementStatus.COLLECTED) continue;
+            if (GoalAchievement.isGoal(playerRef, id)) goalCollected = true;
+
+            Long locationId = ArchipelagoLocationMap.getLocationId(id);
+            if (locationId != null && missing.contains(locationId)) {
+                toSend.add(locationId);
+                toSendNames.add(id);
+            }
+        }
+
+        if (!toSend.isEmpty()) {
+            System.out.printf("[ArchipelagoMod] Re-sending %d collected location(s) the server is missing: %s%n",
+                    toSend.size(), toSendNames);
+            state.client().checkLocations(toSend);
+        }
+        if (goalCollected) {
+            System.out.printf("[ArchipelagoMod] Goal location already collected — re-sending goal for %s%n", uuid);
+            state.client().setGameState(ClientStatus.CLIENT_GOAL);
+        }
+    }
+
     public void sendGoal(@Nonnull PlayerRef playerRef) {
         String        uuid  = playerRef.getUuid().toString();
         PlayerAPState state = playerStates.get(uuid);
