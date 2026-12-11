@@ -7,7 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 /**
- * Reads and writes each player's last processed AP item index.
+ * Reads and writes each player's last processed AP item index: the last item
+ * that was actually handled in game (given, spawned or unlocked), written on
+ * the game thread right after handling it, see ArchipelagoManager.ItemEventListener.
  *
  * File location: plugins/AchievementMod/archipelago/<seedId>/<uuid>.json
  * Contents:      {"lastIndex": 42}

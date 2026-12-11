@@ -204,14 +204,13 @@ public final class ArchipelagoManager {
                 // scoped to this specific game. Set BEFORE loading the index so the
                 // per-seed path resolves correctly.
                 INSTANCE.onSlotConnected(uuid, slot, event.getSeedName(), slotName);
-
-                // Now the seed is known, resume the item index from this seed's
-                // file. Safe on the WebSocket thread: AtomicInteger is thread-safe
-                // and this runs before any ReceiveItemEvent on the same thread.
+                
                 String seedId = INSTANCE.getSeedId(uuid);
-                int saved = ArchipelagoProgressSaveManager.loadLastIndex(seedId, uuid);
-                lastProcessed.set(saved);
-                System.out.printf("[ArchipelagoMod] Resuming from saved index %d (seed=%s)%n", saved, seedId);
+                int saved  = ArchipelagoProgressSaveManager.loadLastIndex(seedId, uuid);
+                int resume = Math.max(saved, INSTANCE.getQueuedItemIndex(seedId, uuid));
+                lastProcessed.set(resume);
+                System.out.printf("[ArchipelagoMod] Resuming from item index %d (saved=%d, seed=%s)%n",
+                        resume, saved, seedId);
 
                 // Drop any in-memory achievement data from a previous seed so the
                 // table reloads from this seed's file. Done on the game thread.
@@ -282,6 +281,9 @@ public final class ArchipelagoManager {
                 return;
             }
 
+            // What receiving this item does in game; null for an unknown item.
+            PendingAction effect = null;
+
             if (itemId >= 1000 && itemId <= 1999) {
                 MobSpawn spawn = MOB_TABLE.get(itemId);
                 if (spawn != null) {
@@ -289,7 +291,7 @@ public final class ArchipelagoManager {
                     int    count    = spawn.count();
                     double distance = spawn.distance();
                     System.out.printf("[ArchipelagoMod]  → Queuing MOB spawn: %dx %s%n", count, mob);
-                    queue.add((pr, r, s) -> INSTANCE.spawnMob(pr, r, s, mob, count, distance));
+                    effect = (pr, r, s) -> INSTANCE.spawnMob(pr, r, s, mob, count, distance);
                 } else {
                     System.err.printf("[ArchipelagoMod]  → UNKNOWN mob id: %d%n", itemId);
                 }
@@ -298,7 +300,7 @@ public final class ArchipelagoManager {
                 String base = TIER_TABLE.get(itemId);
                 if (base != null) {
                     System.out.printf("[ArchipelagoMod]  → Queuing TIER increment: base='%s'%n", base);
-                    queue.add((pr, r, s) -> INSTANCE.incrementTierAchievements(pr, base));
+                    effect = (pr, r, s) -> INSTANCE.incrementTierAchievements(pr, base);
                 } else {
                     System.err.printf("[ArchipelagoMod]  → UNKNOWN tier id: %d%n", itemId);
                 }
@@ -314,10 +316,10 @@ public final class ArchipelagoManager {
                     List<String> tableIds = ItemsAchievements.achievementIdsForItem(gItem);
                     if (!tableIds.isEmpty()) {
                         System.out.printf("[ArchipelagoMod]  → Queuing ITEMS TABLE unlock: '%s' %s%n", gItem, tableIds);
-                        queue.add((pr, r, s) -> INSTANCE.incrementItemsTable(pr, tableIds));
+                        effect = (pr, r, s) -> INSTANCE.incrementItemsTable(pr, tableIds);
                     } else {
                         System.out.printf("[ArchipelagoMod]  → Queuing LOOT grant: %dx '%s'%n", qty, gItem);
-                        queue.add((pr, r, s) -> INSTANCE.giveItem(r, s, gItem, qty));
+                        effect = (pr, r, s) -> INSTANCE.giveItem(r, s, gItem, qty);
                     }
                 } else {
                     System.err.printf("[ArchipelagoMod]  → UNKNOWN loot id: %d%n", itemId);
@@ -327,9 +329,27 @@ public final class ArchipelagoManager {
                 System.err.printf("[ArchipelagoMod]  → Item id %d outside all known ranges!%n", itemId);
             }
 
-            lastProcessed.set((int) index);
-            ArchipelagoProgressSaveManager.saveLastIndex(INSTANCE.getSeedId(uuid), uuid, (int) index);
-            System.out.printf("[ArchipelagoMod]  → lastProcessed updated to %d%n", index);
+            // The item is handled later, on the game thread. Its index is saved
+            // to disk only once that has happened: if the game closes before,
+            // the saved index stays behind and the server sends the item again
+            // on the next connection instead of it being lost. Unknown items
+            // also go through the queue so the saved index never skips ahead of
+            // an earlier item that is still waiting. The seed is captured now so
+            // a later connection to another seed cannot receive this index.
+            String        seedId = INSTANCE.getSeedId(uuid);
+            int           idx    = (int) index;
+            PendingAction run    = effect;
+            queue.add((pr, r, s) -> {
+                try {
+                    if (run != null) run.run(pr, r, s);
+                } finally {
+                    ArchipelagoProgressSaveManager.saveLastIndex(seedId, uuid, idx);
+                }
+            });
+
+            lastProcessed.set(idx);
+            INSTANCE.recordQueuedItemIndex(seedId, uuid, idx);
+            System.out.printf("[ArchipelagoMod]  → queued, lastProcessed updated to %d%n", index);
         }
     }
 
@@ -470,6 +490,11 @@ public final class ArchipelagoManager {
     // all on-disk save files to one specific game so two seeds never share files.
     private final Map<String, String>         seedIdByPlayer          = new ConcurrentHashMap<>();
 
+    // "seedId|uuid" -> index of the last item received and queued in this game
+    // session (in memory only). Ahead of the saved index while items still wait
+    // in the queue; see ConnectionResultListener and ItemEventListener.
+    private final Map<String, Integer>        queuedItemIndex         = new ConcurrentHashMap<>();
+
     // UUIDs of players whose next death was caused by an incoming DeathLink.
     // Used to avoid bouncing that death straight back to the server (loop).
     private final Set<String> deathLinkSuppress = ConcurrentHashMap.newKeySet();
@@ -504,6 +529,17 @@ public final class ArchipelagoManager {
                         + "(goal=%d percent_goal=%d death_link=%b traps=%b death_locations=%b memories=%b[max=%d every=%d] regions=%b)%n",
                 uuid, active.size(), slot.goal, slot.percent_goal, slot.hasDeathLink(), slot.hasTraps(), slot.hasDeathLocations(),
                 slot.hasMemories(), slot.memories_max, slot.memories_every, slot.hasRegions());
+    }
+
+    /** Last item index queued for this player and seed in this session, -1 if none. */
+    int getQueuedItemIndex(@javax.annotation.Nullable String seedId, @Nonnull String uuid) {
+        if (seedId == null) return -1;
+        return queuedItemIndex.getOrDefault(seedId + "|" + uuid, -1);
+    }
+
+    void recordQueuedItemIndex(@javax.annotation.Nullable String seedId, @Nonnull String uuid, int index) {
+        if (seedId == null) return;
+        queuedItemIndex.merge(seedId + "|" + uuid, index, Math::max);
     }
 
     private static String sanitizeSeedId(@Nonnull String raw) {
@@ -683,6 +719,9 @@ public final class ArchipelagoManager {
         PlayerAPState state = playerStates.remove(uuid);
         if (state != null) closeClient(state.client());
         pendingByPlayer.remove(uuid);
+        // The queue is gone with its items: forget them so the next connection
+        // resumes from the saved index and the server sends them again.
+        queuedItemIndex.keySet().removeIf(key -> key.endsWith("|" + uuid));
         slotDataByPlayer.remove(uuid);
         activeLocationsByPlayer.remove(uuid);
         seedIdByPlayer.remove(uuid);
