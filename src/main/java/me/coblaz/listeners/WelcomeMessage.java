@@ -16,6 +16,8 @@ import java.awt.Color;
 
 public final class WelcomeMessage {
 
+    private static final String GITHUB_URL = "https://github.com/lucasrenaudineau/hytelago";
+
     private static final String TEXT = String.join("\n",
             "You are playing Hytelago. Your goal is defined in your .yaml (default: kill the gobliterator).",
             "",
@@ -25,7 +27,7 @@ public final class WelcomeMessage {
             "Tips: you can keybind last two commands in Settings > Controls > Hytelago",
             "For any help with commands, type /arch-help",
             "",
-            "For any suggestions/bug reports, go to https://github.com/lucasrenaudineau/hytelago or to custom-games/Hytale in the Archipelago Discord Server.",
+            "For any suggestions/bug reports, go to " + GITHUB_URL + " or to custom-games/Hytale in the Archipelago Discord Server.",
             "",
             "Thanks for using this mod!");
 
@@ -34,6 +36,17 @@ public final class WelcomeMessage {
 
     public static void register(@Nonnull EventRegistry events) {
         events.registerGlobal(PlayerReadyEvent.class, WelcomeMessage::onPlayerReady);
+    }
+
+    /** The welcome text in yellow, with the GitHub address as an orange clickable link. */
+    @Nonnull
+    private static Message buildMessage() {
+        int start = TEXT.indexOf(GITHUB_URL);
+        int end   = start + GITHUB_URL.length();
+        return Message.join(
+                Message.raw(TEXT.substring(0, start)).color(Color.YELLOW),
+                Message.raw(GITHUB_URL).color(new Color(255, 140, 0)).link(GITHUB_URL),
+                Message.raw(TEXT.substring(end)).color(Color.YELLOW));
     }
 
     private static void onPlayerReady(@Nonnull PlayerReadyEvent event) {
@@ -54,7 +67,7 @@ public final class WelcomeMessage {
             }
             PlayerRef playerRef = store.getComponent(ref, PlayerRef.getComponentType());
             if (playerRef != null) {
-                playerRef.sendMessage(Message.raw(TEXT).color(Color.YELLOW));
+                playerRef.sendMessage(buildMessage());
                 // On a dedicated server the connection can survive a rejoin.
                 if (!ArchipelagoManager.INSTANCE.isConnected(playerRef)) {
                     EventTitleUtil.showEventTitleToPlayer(
