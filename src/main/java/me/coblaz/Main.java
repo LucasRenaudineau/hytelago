@@ -13,6 +13,7 @@ import me.coblaz.listeners.PeriodicPlayerTicker;
 import me.coblaz.listeners.DeathListener;
 import me.coblaz.listeners.KillListener;
 import me.coblaz.listeners.KeybindListener;
+import me.coblaz.listeners.WelcomeMessage;
 
 import javax.annotation.Nonnull;
 
@@ -104,6 +105,9 @@ public class Main extends JavaPlugin {
 
         // Keybinds opening the same windows as /arch-locations and /arch-items
         KeybindListener.register(this.getEventRegistry());
+
+        // Yellow help message in the chat when a player joins the world
+        WelcomeMessage.register(this.getEventRegistry());
 
         // Systems
         EntityStore.REGISTRY.registerSystem(new KillListener());
