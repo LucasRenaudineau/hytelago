@@ -12,6 +12,7 @@ import me.coblaz.commands.*;
 import me.coblaz.listeners.PeriodicPlayerTicker;
 import me.coblaz.listeners.DeathListener;
 import me.coblaz.listeners.KillListener;
+import me.coblaz.listeners.KeybindListener;
 
 import javax.annotation.Nonnull;
 
@@ -100,6 +101,9 @@ public class Main extends JavaPlugin {
         // Archipelago connection command
         this.getCommandRegistry().registerCommand(new ArchConnectCommand());
         this.getCommandRegistry().registerCommand(new ArchDeathLinkCommand());
+
+        // Keybinds opening the same windows as /arch-locations and /arch-items
+        KeybindListener.register(this.getEventRegistry());
 
         // Systems
         EntityStore.REGISTRY.registerSystem(new KillListener());

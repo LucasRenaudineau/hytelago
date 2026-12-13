@@ -59,3 +59,9 @@ items.Kweebec_Trade8.name = Kweebec Trade 8
 items.Kweebec_Trade8.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade8.
 items.Kweebec_Trade9.name = Kweebec Trade 9
 items.Kweebec_Trade9.description = Archipelago location. Buying it from a Kweebec merchant completes collect_kweebec_trade9.
+
+# Hytelago: keybinds (Settings > Controls)
+hytelago.keybinds.openLocations.name = Open locations
+hytelago.keybinds.openLocations.description = Opens the locations window, same as /arch-locations.
+hytelago.keybinds.openItems.name = Open items
+hytelago.keybinds.openItems.description = Opens the items window, same as /arch-items.

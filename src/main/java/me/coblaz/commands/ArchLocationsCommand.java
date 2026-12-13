@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import me.coblaz.achievements.LocationSync;
 import me.coblaz.achievements.Registries;
 import me.coblaz.archipelago.ArchipelagoManager;
+import me.coblaz.listeners.KeybindListener;
 import me.coblaz.ui.AchievementListPage;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 
@@ -30,6 +31,16 @@ public class ArchLocationsCommand extends AbstractPlayerCommand {
             @NonNullDecl Ref<EntityStore>   ref,
             @NonNullDecl PlayerRef          playerRef,
             @NonNullDecl World              world
+    ) {
+        open(playerRef, ref, store);
+        KeybindListener.hintIfNeverPressed(playerRef, KeybindListener.OPEN_LOCATIONS);
+    }
+
+    /** Opens the locations table. Used by /arch-locations and by its keybind. */
+    public static void open(
+            @NonNullDecl PlayerRef          playerRef,
+            @NonNullDecl Ref<EntityStore>   ref,
+            @NonNullDecl Store<EntityStore> store
     ) {
         Player player = store.getComponent(ref, Player.getComponentType());
 
