@@ -39,13 +39,13 @@ public class ArchCollectCommand extends AbstractPlayerCommand {
     ) {
         String achievementId = idArg.get(ctx); // never null — it's a RequiredArg
 
-        boolean ok = Registries.LOCATIONS.forceCollect(playerRef, achievementId, ref, store);
-        if (!ok) ok = Registries.ITEMS.forceCollect(playerRef, achievementId, ref, store);
+        boolean isLocation = Registries.LOCATIONS.forceCollect(playerRef, achievementId, ref, store);
+        boolean ok = isLocation || Registries.ITEMS.forceCollect(playerRef, achievementId, ref, store);
 
         if (ok) {
-            AchievementDefinition def = Registries.LOCATIONS.findDefinition(achievementId);
-            if (def == null) def = Registries.ITEMS.findDefinition(achievementId);
-            reply(playerRef, "Achievement collected!", def != null ? def.getTitle() : achievementId);
+            AchievementDefinition def = (isLocation ? Registries.LOCATIONS : Registries.ITEMS).findDefinition(achievementId);
+            reply(playerRef, isLocation ? "Location collected!" : "Item collected!",
+                    def != null ? def.getTitle() : achievementId);
         } else {
             reply(playerRef, "Unknown or already collected:", achievementId);
         }

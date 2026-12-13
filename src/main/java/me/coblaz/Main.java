@@ -64,7 +64,7 @@ public class Main extends JavaPlugin {
 
             EventTitleUtil.showEventTitleToPlayer(
                     playerRef,
-                    Message.raw("Achievement collected!"),
+                    Message.raw("Location collected!"),
                     Message.raw(def.getTitle()),
                     EventTitleStyle.Major
             );

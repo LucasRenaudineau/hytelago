@@ -107,6 +107,8 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
     ) {
         cmd.append("Pages/AchievementListPage.ui");
         cmd.set("#TabBar.Visible", showTabs);
+        cmd.set("#PageTitle.Text",     isItems() ? "Items" : "Locations");
+        cmd.set("#CollectButton.Text", isItems() ? "Collect received items" : "Collect completed locations");
         buildPage(cmd, events);
     }
 
@@ -132,6 +134,11 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
                 "#CollectButton",
                 new EventData().append("Action", "Collect")
         );
+    }
+
+    /** True for the /arch-items table, false for the /arch-locations table. */
+    private boolean isItems() {
+        return registry == Registries.ITEMS;
     }
 
     /** Rebuilds the page so rows, colors and tabs update immediately. */
@@ -185,7 +192,7 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
         if (collected.isEmpty()) {
             EventTitleUtil.showEventTitleToPlayer(
                     playerRef,
-                    Message.raw("No achievements ready to collect."),
+                    Message.raw("Nothing to collect."),
                     Message.raw(""),
                     EventTitleStyle.Major
             );
@@ -195,7 +202,7 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
         for (AchievementDefinition def : collected) {
             EventTitleUtil.showEventTitleToPlayer(
                     playerRef,
-                    Message.raw("Achievement collected!"),
+                    Message.raw(isItems() ? "Item collected!" : "Location collected!"),
                     Message.raw(def.getTitle()),
                     EventTitleStyle.Major
             );
@@ -214,7 +221,7 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
         AchievementDefinition def = registry.findDefinition(achievementId);
         EventTitleUtil.showEventTitleToPlayer(
                 playerRef,
-                Message.raw("Achievement collected!"),
+                Message.raw(isItems() ? "Item collected!" : "Location collected!"),
                 Message.raw(def != null ? def.getTitle() : achievementId),
                 EventTitleStyle.Major
         );
@@ -243,7 +250,7 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
 
         if (defs.isEmpty()) {
             cmd.appendInline("#AchievementList",
-                    "Label { Text: \"No achievements defined.\"; Anchor: (Height: 40); " +
+                    "Label { Text: \"Nothing to show.\"; Anchor: (Height: 40); " +
                             "Style: (FontSize: 14, TextColor: #6e7da1, " +
                             "HorizontalAlignment: Center, VerticalAlignment: Center); }");
             return;
