@@ -66,8 +66,19 @@ Group {
         LayoutMode: TopScrolling;
         Padding: (Full: 6);
     }
-    TextButton #CollectButton {
-        Text: "Collect Achievements";
+    // Bottom row: Collect button, and the collected percentage on its right
+    // (locations table only).
+    Group {
+        LayoutMode: Left;
         Anchor: (Height: 44);
+        TextButton #CollectButton {
+            Text: "Collect Achievements";
+            FlexWeight: 1;
+        }
+        Label #TotalCollected {
+            Text: "";
+            Anchor: (Width: 290, Left: 12);
+            Style: (FontSize: 16, TextColor: #e0e0ff, HorizontalAlignment: End, VerticalAlignment: Center);
+        }
     }
 }

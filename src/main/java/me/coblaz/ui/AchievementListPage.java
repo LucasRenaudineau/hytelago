@@ -21,6 +21,7 @@ import me.coblaz.achievements.AchievementDefinition;
 import me.coblaz.achievements.AchievementRegistry;
 import me.coblaz.achievements.AchievementStatus;
 import me.coblaz.achievements.Category;
+import me.coblaz.achievements.GoalAchievement;
 import me.coblaz.achievements.PlayerAchievementData;
 import me.coblaz.achievements.Registries;
 import me.coblaz.archipelago.ArchipelagoManager;
@@ -109,6 +110,7 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
         cmd.set("#TabBar.Visible", showTabs);
         cmd.set("#PageTitle.Text",     isItems() ? "Items" : "Locations");
         cmd.set("#CollectButton.Text", isItems() ? "Collect received items" : "Collect completed locations");
+        cmd.set("#TotalCollected.Visible", !isItems());
         buildPage(cmd, events);
     }
 
@@ -129,11 +131,32 @@ public class AchievementListPage extends InteractiveCustomUIPage<AchievementList
             }
         }
         buildAchievementList(cmd, events);
+        if (!isItems()) {
+            cmd.set("#TotalCollected.Text", "Total locations collected: " + collectedPercent() + "%");
+        }
         events.addEventBinding(
                 CustomUIEventBindingType.Activating,
                 "#CollectButton",
                 new EventData().append("Action", "Collect")
         );
+    }
+
+    /**
+     * Share of the seed's locations that are collected, 0 to 100. The goal row
+     * is left out, as when the goal counts its own progress. Rounded down, so
+     * 100 only once every location is collected.
+     */
+    private int collectedPercent() {
+        int total     = 0;
+        int collected = 0;
+        for (AchievementDefinition def : registry.getDefinitions()) {
+            String id = def.getId();
+            if (GoalAchievement.ID.equals(id)) continue;
+            if (visibleIds != null && !visibleIds.contains(id)) continue;
+            total++;
+            if (registry.getData(playerRef, id).getStatus() == AchievementStatus.COLLECTED) collected++;
+        }
+        return total == 0 ? 0 : collected * 100 / total;
     }
 
     /** True for the /arch-items table, false for the /arch-locations table. */
