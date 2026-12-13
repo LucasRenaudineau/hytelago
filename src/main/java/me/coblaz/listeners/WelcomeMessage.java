@@ -3,15 +3,17 @@ package me.coblaz.listeners;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.event.EventRegistry;
+import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.util.EventTitleUtil;
+import me.coblaz.archipelago.ArchipelagoManager;
 
 import javax.annotation.Nonnull;
 import java.awt.Color;
 
-/** Sends a yellow welcome message in the chat when a player joins the world. */
 public final class WelcomeMessage {
 
     private static final String TEXT = String.join("\n",
@@ -53,6 +55,14 @@ public final class WelcomeMessage {
             PlayerRef playerRef = store.getComponent(ref, PlayerRef.getComponentType());
             if (playerRef != null) {
                 playerRef.sendMessage(Message.raw(TEXT).color(Color.YELLOW));
+                // On a dedicated server the connection can survive a rejoin.
+                if (!ArchipelagoManager.INSTANCE.isConnected(playerRef)) {
+                    EventTitleUtil.showEventTitleToPlayer(
+                            playerRef,
+                            Message.raw("You are not connected to Archipelago."),
+                            Message.raw("(Re)Connect with /arch-connect"),
+                            EventTitleStyle.Major);
+                }
             }
         });
     }
