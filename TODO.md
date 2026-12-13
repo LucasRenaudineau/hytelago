@@ -1,4 +1,11 @@
-# TO DO
+# Bugs
+- Possible bug with gobliterator 1 and 2 not being killable
+- **URGENT** Verify killing gobliterator phase 3 works
+- spawn_void does not spawn anymore
+- Hard mode breaks mechanics for killing gobliterator because it is renamed gobliterator_Phase1_HM or something like that
+- Zombie_Frost does not spawn
+
+# Features
 
 - Make the Arcanist workbench craftable only on workbench tier 3.
 - Create a Hytale map that verifies all items and locations in a line to improve work when hytale changes of version.
