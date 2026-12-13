@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.entity.ItemUtils;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.Message;
+import java.awt.Color;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
@@ -346,8 +347,12 @@ public final class ArchipelagoManager {
             String        seedId = INSTANCE.getSeedId(uuid);
             int           idx    = (int) index;
             PendingAction run    = effect;
+            String        shown  = itemName != null ? itemName : String.valueOf(itemId);
             queue.add((pr, r, s) -> {
                 try {
+                    pr.sendMessage(Message.join(
+                            Message.raw("[ITEM]").color(Color.RED),
+                            Message.raw(" You received " + shown)));
                     if (run != null) run.run(pr, r, s);
                 } finally {
                     ArchipelagoProgressSaveManager.saveLastIndex(seedId, uuid, idx);

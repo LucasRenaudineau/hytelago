@@ -16,6 +16,7 @@ import me.coblaz.listeners.KeybindListener;
 import me.coblaz.listeners.WelcomeMessage;
 
 import javax.annotation.Nonnull;
+import java.awt.Color;
 
 import me.coblaz.listeners.InventoryListener;
 
@@ -69,6 +70,9 @@ public class Main extends JavaPlugin {
                     Message.raw(def.getTitle()),
                     EventTitleStyle.Major
             );
+            playerRef.sendMessage(Message.join(
+                    Message.raw("[LOCATION]").color(Color.GREEN),
+                    Message.raw(" You collected " + def.getId())));
 
             // Send the location check to the Archipelago server
             ArchipelagoManager.INSTANCE.sendLocationCheck(playerRef, def.getId());
