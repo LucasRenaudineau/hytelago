@@ -13,6 +13,8 @@
 - Clean-up [ARCHIPELAGO] messages (some are dupplicates with the one created by the hytelago mod like the one starting with [LOCATION] or [ITEM]).
 - Custom 2D and 3D models for items upgraders/kweebec trades like arcihpelago logos with transparent backgrounds and 3D archipelago spheres models, or mixes of archipelago logo and the corresponding workbench + a number for the level, or at least a model different from plushies (which are currently just place holders)
 - Use new damage types like: Crush, Earth, Lightning, Water, Wind
+- Use other goblin repairs achievements among: goblin_lab_bench, goblin_lab_gate, goblin_lab_teleporter and goblin_breach_duration
+- Increase memories count by default? Add comment to max
 
 # Radical changes ideas
 
